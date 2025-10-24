@@ -6,7 +6,9 @@ import serial
 import time
 
 # Configuração Arduino
-
+porta = "COM3"
+arduino = serial.Serial(porta,9600,timeout=1)
+time.sleep(2)
 # Configuração I.A.
 MODELO = "gemini-2.5-flash-lite"
 
@@ -23,7 +25,7 @@ def titulo():
 
 def carregar_chave():
     load_dotenv()
-    chave = (os.getenv("GOOGLE_APY_KEY"))
+    chave = (os.getenv("GOOGLE_APIolá_KEY"))
     return chave
 
 def montar_prompt(sistema, historico, pergunta):
@@ -59,6 +61,24 @@ def main():
         if pergunta.lower() == "sair":
             print("I.A.Nes => Ciao, até mais...")
             break
+
+        if pergunta.lower() == "ligar led":
+            arduino.write('1'.encode())
+            while True:
+                if arduino.in_waiting>0:
+                    resposta = arduino.readline().decode().strip()
+                    print(resposta)
+                    break
+            continue
+
+        if pergunta.lower() == "desligar led":
+            arduino.write('0'.encode())
+            while True:
+                if arduino.in_waiting>0:
+                    resposta = arduino.readline().decode().strip()
+                    print(resposta)
+                    break
+            continue
 
         sistema = "Voçê é um assistente. Responda em portugues do Brasil, claro, direto e no máximo 2-3 frases"
         prompt = montar_prompt(sistema, historico, pergunta)
