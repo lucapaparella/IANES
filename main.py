@@ -5,12 +5,31 @@ from google import genai
 import serial
 import time
 
+
 # Configuração Arduino
 porta = "COM3"
 arduino = serial.Serial(porta,9600,timeout=1)
 time.sleep(2)
 # Configuração I.A.
-MODELO = "gemini-2.5-flash-lite"
+MODELO = "gemini-flash-latest"
+
+# pip install gTTS pygame
+from gtts import gTTS
+import pygame, tempfile
+
+def falar(texto):
+    arq = tempfile.NamedTemporaryFile(delete=False, suffix=".mp3")
+    arq.close()
+    gTTS(texto, lang="pt-br").save(arq.name)
+    pygame.mixer.init()
+    pygame.mixer.music.load(arq.name)
+    pygame.mixer.music.play()
+    while pygame.mixer.music.get_busy():
+        time.sleep(0.1)
+    pygame.mixer.quit()
+    os.remove(arq.name)
+
+
 
 def titulo():
     print("""
@@ -89,6 +108,7 @@ def main():
 
         #Mostrar a Resposta
         print(f"I.A.Nes => {resposta}")
+        falar(resposta)
 
 if __name__ == "__main__":
     main()
